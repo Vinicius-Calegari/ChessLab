@@ -430,3 +430,8 @@ aside {
     animation: none;
   }
 }
+
+/* Peça preta capturada precisa de contorno claro para aparecer no fundo escuro. */
+.capturadas .peca.pretas {
+  stroke: #a8967c;
+}
