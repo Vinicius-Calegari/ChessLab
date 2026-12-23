@@ -1,32 +1,38 @@
-# React + TypeScript + Vite
+# ChessLab
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Xadrez no navegador, feito com React, TypeScript e Vite.
 
-Currently, two official plugins are available:
+**Jogar:** https://vinicius-calegari.github.io/ChessLab/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## O que dá para fazer
 
-## React Compiler
+- Jogar contra o computador em três níveis (Fácil, Médio e Difícil) ou com outra pessoa no mesmo aparelho
+- Todas as regras: xeque, xeque-mate, afogamento, roque, en passant, promoção, 50 lances, repetição e falta de material
+- Elo que sobe e desce conforme o resultado contra o computador
+- Lista de lances em notação portuguesa, peças capturadas, desfazer, girar o tabuleiro e desistir
+- A partida fica salva no navegador
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Como está organizado
 
-## Expanding the Oxlint configuration
+| Arquivo | O que faz |
+| --- | --- |
+| `src/xadrez/regras.ts` | Regras do jogo, sem React |
+| `src/xadrez/computador.ts` | Adversário: minimax com poda alfa-beta |
+| `src/usePartida.ts` | Estado da partida, Elo e armazenamento |
+| `src/componentes/` | Tabuleiro e peças (desenhadas em SVG) |
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+## Testes
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+As regras são conferidas por contagem de lances (*perft*) em posições conhecidas, mais de 400 mil lances no total.
+
+```bash
+npm install
+npm test
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Limites
+
+- O computador procura poucos lances à frente: serve para treinar, não para desafiar jogador forte.
+- O Elo é local, só para acompanhar a própria evolução no jogo. Não é um Elo oficial.
+- Ainda não há partida pela internet.
