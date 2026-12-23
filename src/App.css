@@ -185,37 +185,11 @@ h1 {
   pointer-events: none;
 }
 
-.lugar {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.chegando {
-  position: relative;
-  z-index: 4;
-  animation: andar 0.24s cubic-bezier(0.3, 0.7, 0.3, 1);
-}
-
-@keyframes andar {
-  from {
-    transform: translate(var(--dx, 0), var(--dy, 0));
-  }
-}
-
 .peca {
   display: block;
   stroke-width: 1.5;
   stroke-linejoin: round;
   stroke-linecap: round;
-}
-
-.tabuleiro .peca {
-  width: 90%;
-  height: 90%;
-  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
 }
 
 .peca.brancas {
@@ -239,10 +213,6 @@ h1 {
 .peca.pretas .detalhe,
 .peca.pretas .detalhe-cheio {
   stroke: #ead9bc;
-}
-
-.selecionada .peca {
-  transform: translateY(-3%) scale(1.08);
 }
 
 /* Fim de partida e promoção */
@@ -424,14 +394,370 @@ aside {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .chegando,
-  .sobreposto {
-    animation: none;
-  }
-}
 
 /* Peça preta capturada precisa de contorno claro para aparecer no fundo escuro. */
 .capturadas .peca.pretas {
   stroke: #a8967c;
+}
+
+/* ---------- Peças soltas sobre o tabuleiro 2D ---------- */
+:root {
+  --brilho: #ffd76a;
+}
+
+.moldura {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.casa.minha {
+  cursor: grab;
+  touch-action: none;
+}
+
+.pecas,
+.efeitos,
+.marcas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pecas {
+  z-index: 4;
+}
+
+.figura,
+.efeito:not(.linha-de-xeque),
+.selo {
+  position: absolute;
+}
+
+.figura,
+.efeito:not(.linha-de-xeque) {
+  width: 12.5%;
+  height: 12.5%;
+}
+
+.figura {
+  top: 0;
+  left: 0;
+  z-index: 2;
+}
+
+.figura[data-andando] {
+  z-index: 6;
+}
+
+.figura.vitima {
+  z-index: 1;
+}
+
+.corpo,
+.antiga {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.antiga {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.figura .peca,
+.fantasma .peca,
+.caco .peca {
+  width: 90%;
+  height: 90%;
+}
+
+.figura .peca {
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.35));
+  transition: translate 0.16s ease, scale 0.16s ease;
+}
+
+.figura[data-andando] .peca {
+  filter: drop-shadow(0 12px 8px rgb(0 0 0 / 0.4));
+}
+
+.figura.escolhida .peca {
+  translate: 0 -6%;
+  scale: 1.1;
+}
+
+.efeitos {
+  z-index: 5;
+}
+
+.efeito {
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+}
+
+.fantasma {
+  z-index: 1;
+}
+
+.anel {
+  border: 3px solid;
+  border-radius: 50%;
+}
+
+.corte i {
+  width: 190%;
+  height: 7%;
+  border-radius: 50%;
+  background: linear-gradient(90deg, transparent, #fff 35%, var(--brilho) 70%, transparent);
+  box-shadow: 0 0 14px var(--brilho);
+}
+
+.raios b {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.raios i {
+  width: 30%;
+  height: 5%;
+  border-radius: 4px;
+  background: var(--brilho);
+}
+
+.facho {
+  transform-origin: 50% 50%;
+  height: 100% !important;
+  overflow: visible;
+}
+
+.facho::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: 500%;
+  background: linear-gradient(to top, rgb(255 244 200 / 0.9), rgb(255 215 106 / 0.35) 45%, transparent);
+}
+
+.linha-de-xeque {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.linha-de-xeque line {
+  stroke: #ff4d3d;
+  stroke-width: 0.13;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 0.12px #ff4d3d);
+}
+
+.selo {
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: 5.6%;
+  aspect-ratio: 1;
+  translate: -62% -30%;
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: clamp(11px, 3cqw, 18px);
+  color: #fff;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.45);
+  animation: selo 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) 1.9s backwards;
+}
+
+.selo svg {
+  width: 68%;
+  fill: #fff;
+}
+
+.selo.venceu {
+  background: #4ea361;
+}
+
+.selo.perdeu {
+  background: #d8443a;
+}
+
+@keyframes selo {
+  from {
+    scale: 0;
+    rotate: -90deg;
+  }
+}
+
+/* Marcas do botão direito */
+.marcas {
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+}
+
+.marcada {
+  fill: rgb(235 97 80 / 0.7);
+}
+
+.seta {
+  opacity: 0.82;
+}
+
+.seta path {
+  fill: none;
+  stroke: #f5a623;
+  stroke-width: 0.17;
+  stroke-dasharray: 1;
+  animation: tracar 0.22s ease-out backwards;
+}
+
+.seta polygon {
+  fill: #f5a623;
+  animation: aparecer 0.1s 0.18s backwards;
+}
+
+@keyframes tracar {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Destaques das casas */
+.casa.sobre {
+  box-shadow: inset 0 0 0 4px rgb(255 255 255 / 0.75);
+}
+
+.movimento-possivel::after,
+.captura-possivel::after {
+  animation: ponto 0.28s cubic-bezier(0.2, 1.7, 0.4, 1) var(--atraso, 0s) backwards;
+}
+
+@keyframes ponto {
+  from {
+    scale: 0;
+    opacity: 0;
+  }
+}
+
+.ultima-jogada {
+  animation: acender 0.4s ease;
+}
+
+@keyframes acender {
+  from {
+    filter: brightness(1.35);
+  }
+}
+
+.em-xeque {
+  animation: pulso 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes pulso {
+  to {
+    filter: brightness(1.3) saturate(1.3);
+  }
+}
+
+/* Cartão de fim: entra depois da cena */
+.sobreposto.fim {
+  animation: surgir 0.45s ease backwards;
+}
+
+.sobreposto.fim .resultado {
+  animation: subir 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+  animation-delay: inherit;
+}
+
+@keyframes subir {
+  from {
+    translate: 0 24px;
+    opacity: 0;
+  }
+}
+
+.capturadas .peca {
+  animation: ponto 0.35s cubic-bezier(0.2, 1.7, 0.4, 1) 0.6s backwards;
+}
+
+/* Chaves de som e câmera */
+.chaves {
+  display: flex;
+  gap: 6px;
+}
+
+.chaves button {
+  padding: 6px 12px;
+  font-size: 14px;
+  border: 1px solid var(--linha);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--suave);
+}
+
+.chaves button[aria-pressed='true'] {
+  border-color: var(--suave);
+  color: var(--texto);
+}
+
+.chaves button::after {
+  content: ': não';
+}
+
+.chaves button[aria-pressed='true']::after {
+  content: ': sim';
+}
+
+.carregando {
+  display: grid;
+  place-items: center;
+  width: var(--lado);
+  aspect-ratio: 1;
+  color: var(--suave);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Tabuleiro 3D */
+.tres {
+  position: relative;
+  width: var(--lado);
+  aspect-ratio: 1;
+}
+
+.tres.perto canvas {
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
+}
+
+.tres canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  animation: surgir 0.4s ease;
 }

@@ -7,6 +7,8 @@ import { Peca } from './componentes/Peca.tsx';
 import { NIVEIS, VALOR } from './xadrez/computador.ts';
 import type { Nivel } from './xadrez/computador.ts';
 import { adversario, corDaPeca, tipoDaPeca } from './xadrez/regras.ts';
+import { duracaoDoLance, montar } from './animacao/pecas.ts';
+import { ligarSom, somLigado } from './animacao/som.ts';
 import type { Situacao, Turno } from './xadrez/regras.ts';
 
 const NOME: Record<Turno, string> = { brancas: 'brancas', pretas: 'pretas' };
@@ -17,6 +19,22 @@ const EMPATES: Partial<Record<Situacao, string>> = {
   'empate-repeticao': 'Empate por repetição',
   'empate-material': 'Empate: falta material para o mate',
 };
+
+function lembrado(chave: string) {
+  try {
+    return localStorage.getItem(chave);
+  } catch {
+    return null;
+  }
+}
+
+function lembrar(chave: string, valor: string) {
+  try {
+    localStorage.setItem(chave, valor);
+  } catch {
+    // Sem armazenamento: a escolha vale só enquanto a página está aberta.
+  }
+}
 
 /** Botões lado a lado em que só um fica marcado. */
 function Escolha<T extends string>(props: { rotulo: string; valor: T; opcoes: [T, string][]; aoMudar: (v: T) => void }) {
@@ -33,10 +51,17 @@ function Escolha<T extends string>(props: { rotulo: string; valor: T; opcoes: [T
 }
 
 function App() {
-  const partida = usePartida();
+  const [tres, setTres] = useState(() => lembrado('chesslab-vista') === '3d');
+  const partida = usePartida(tres);
   const { config, lances, posicao, estado, fim, vencedor, escritos, contraComputador } = partida;
   const [girado, setGirado] = useState(false);
   const [fechado, setFechado] = useState(-1);
+  const [cinema, setCinema] = useState(() => lembrado('chesslab-cinema') !== 'nao');
+  const [som, setSom] = useState(somLigado);
+
+  // O cartão de fim espera a animação do último lance (no mate, a queda do rei).
+  const demora =
+    vencedor && partida.desistiu === null ? (tres ? 5.2 : duracaoDoLance(montar(lances).evento) + 1.6) : tres ? 1.8 : 1;
 
   const corDeBaixo: Turno = contraComputador ? config.cor : 'brancas';
   const invertido = (corDeBaixo === 'pretas') !== girado;
@@ -116,15 +141,17 @@ function App() {
         <div className="area">
           <Tabuleiro
             posicao={posicao}
-            ultimoLance={lances.at(-1)}
-            numeroDeLances={lances.length}
+            lances={lances}
+            desistiu={partida.desistiu}
+            tres={tres}
+            cinema={cinema}
             emXeque={estado === 'xeque' || estado === 'xeque-mate'}
             invertido={invertido}
             bloqueado={fim || partida.vezDoComputador}
             aoJogar={partida.jogar}
           />
           {fim && fechado !== lances.length && (
-            <div className="sobreposto" role="dialog" aria-label="Fim de partida">
+            <div className="sobreposto fim" style={{ animationDelay: `${demora}s` }} role="dialog" aria-label="Fim de partida">
               <p className="resultado">{resultado}</p>
               {motivo && <p>{motivo}</p>}
               {contraComputador && (
@@ -144,6 +171,40 @@ function App() {
 
       <aside>
         <p className="status" role="status">{status}</p>
+
+        <Escolha
+          rotulo="Tabuleiro"
+          valor={tres ? '3d' : '2d'}
+          opcoes={[['2d', '2D'], ['3d', '3D']]}
+          aoMudar={(v) => {
+            lembrar('chesslab-vista', v);
+            setTres(v === '3d');
+          }}
+        />
+        <div className="chaves">
+          <button
+            type="button"
+            aria-pressed={som}
+            onClick={() => {
+              ligarSom(!som);
+              setSom(!som);
+            }}
+          >
+            Som
+          </button>
+          {tres && (
+            <button
+              type="button"
+              aria-pressed={cinema}
+              onClick={() => {
+                lembrar('chesslab-cinema', cinema ? 'nao' : 'sim');
+                setCinema(!cinema);
+              }}
+            >
+              Câmera de cinema
+            </button>
+          )}
+        </div>
 
         <Escolha
           rotulo="Adversário"

@@ -4,7 +4,8 @@ import {
   acabou, adversario, aplicarLance, chaveDaPosicao, notacao, posicaoInicial, situacao,
 } from './xadrez/regras.ts';
 import type { Lance, Turno } from './xadrez/regras.ts';
-import { escolherLance, NIVEIS } from './xadrez/computador.ts';
+import { NIVEIS } from './xadrez/computador.ts';
+import { duracaoDoLance, montar } from './animacao/pecas.ts';
 import type { Nivel } from './xadrez/computador.ts';
 import { ELO_INICIAL, novoElo } from './xadrez/elo.ts';
 
@@ -70,7 +71,7 @@ function contarElo(s: Salvo): Salvo {
   return { ...s, elo, variacao: elo - s.elo };
 }
 
-export function usePartida() {
+export function usePartida(tres: boolean) {
   const [salvo, setSalvo] = useState(carregar);
   const { config, lances, elo, desistiu, desfez, variacao } = salvo;
 
@@ -99,12 +100,22 @@ export function usePartida() {
 
   useEffect(() => {
     if (!vezDoComputador) return;
-    // A pausa deixa a peça do jogador terminar de andar antes de o computador pensar.
-    const espera = setTimeout(() => {
-      const lance = escolherLance(posicao, config.nivel);
-      if (lance) jogar(lance);
-    }, 450);
-    return () => clearTimeout(espera);
+    // Pensa em paralelo, mas só joga depois que a animação do seu lance terminou.
+    const inicio = performance.now();
+    const pausa = (duracaoDoLance(montar(lances).evento, tres) + 0.2) * 1000;
+    const pensador = new Worker(new URL('./computador.worker.ts', import.meta.url), { type: 'module' });
+    let espera: ReturnType<typeof setTimeout>;
+    pensador.onmessage = (e: MessageEvent<Lance | null>) => {
+      const lance = e.data;
+      if (lance) espera = setTimeout(() => jogar(lance), Math.max(0, pausa - (performance.now() - inicio)));
+    };
+    pensador.postMessage({ posicao, nivel: config.nivel });
+    return () => {
+      clearTimeout(espera);
+      pensador.terminate();
+    };
+    // Trocar de 2D para 3D no meio não recomeça a conta.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vezDoComputador, posicao, config.nivel]);
 
   function novaPartida(mudanca: Partial<Config> = {}) {
@@ -136,7 +147,7 @@ export function usePartida() {
   const podeDesfazer = lances.length >= (contraComputador && config.cor === 'pretas' ? 2 : 1);
 
   return {
-    config, lances, elo, posicao, escritos, capturadas, estado, fim, vencedor, desfez, variacao,
+    config, lances, elo, desistiu, posicao, escritos, capturadas, estado, fim, vencedor, desfez, variacao,
     vezDoComputador, contraComputador, podeDesfazer,
     jogar, novaPartida, desfazer, desistir, zerarElo,
   };
