@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import './App.css';
 import { usePartida } from './usePartida.ts';
 import type { Config } from './usePartida.ts';
@@ -10,6 +10,7 @@ import { adversario, corDaPeca, tipoDaPeca } from './xadrez/regras.ts';
 import { duracaoDoLance, montar } from './animacao/pecas.ts';
 import { ligarSom, somLigado } from './animacao/som.ts';
 import type { Situacao, Turno } from './xadrez/regras.ts';
+import { temWebGL } from './webgl.ts';
 
 const NOME: Record<Turno, string> = { brancas: 'brancas', pretas: 'pretas' };
 
@@ -51,13 +52,20 @@ function Escolha<T extends string>(props: { rotulo: string; valor: T; opcoes: [T
 }
 
 function App() {
-  const [tres, setTres] = useState(() => lembrado('chesslab-vista') === '3d');
+  // 3D por padrão; quem escolheu 2D, ou não tem WebGL, continua no 2D.
+  const [tres, setTres] = useState(() => lembrado('chesslab-vista') !== '2d' && temWebGL());
+  const [escuro, setEscuro] = useState(() => lembrado('chesslab-tema') === 'escuro');
   const partida = usePartida(tres);
   const { config, lances, posicao, estado, fim, vencedor, escritos, contraComputador } = partida;
   const [girado, setGirado] = useState(false);
   const [fechado, setFechado] = useState(-1);
   const [cinema, setCinema] = useState(() => lembrado('chesslab-cinema') !== 'nao');
   const [som, setSom] = useState(somLigado);
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.tema = escuro ? 'escuro' : 'claro';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', escuro ? '#14161a' : '#f4f4f2');
+  }, [escuro]);
 
   // O cartão de fim espera a animação do último lance (no mate, a queda do rei).
   const demora =
@@ -191,6 +199,16 @@ function App() {
             }}
           >
             Som
+          </button>
+          <button
+            type="button"
+            aria-pressed={escuro}
+            onClick={() => {
+              lembrar('chesslab-tema', escuro ? 'claro' : 'escuro');
+              setEscuro(!escuro);
+            }}
+          >
+            Modo escuro
           </button>
           {tres && (
             <button

@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#14161a" />
+    <meta name="theme-color" content="#f4f4f2" />
+    <script>
+      // Claro por padrão; aplicado antes da tela aparecer para não piscar.
+      try { if (localStorage.getItem('chesslab-tema') === 'escuro') document.documentElement.dataset.tema = 'escuro' } catch (e) {}
+    </script>
     <meta name="description" content="Xadrez no navegador: jogue contra o computador em três níveis ou com outra pessoa, com todas as regras e Elo." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>ChessLab</title>

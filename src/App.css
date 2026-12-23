@@ -63,7 +63,7 @@ h1 {
   height: 8px;
   margin-left: 8px;
   border-radius: 50%;
-  background: #76c893;
+  background: var(--da-vez);
 }
 
 .jogador .elo {
@@ -228,7 +228,7 @@ h1 {
   padding: 16px;
   text-align: center;
   border-radius: 6px;
-  background: rgb(14 15 18 / 0.86);
+  background: var(--veu);
   animation: surgir 0.25s ease;
 }
 
@@ -350,7 +350,7 @@ aside {
   padding: 9px 12px;
   border: 1px solid var(--linha);
   border-radius: 8px;
-  background: #262b33;
+  background: var(--botao);
 }
 
 .acoes .principal,
@@ -377,7 +377,7 @@ aside {
 
 .aviso {
   font-size: 13px;
-  color: #e9c176;
+  color: var(--atencao);
 }
 
 @media (max-width: 900px) {
@@ -396,7 +396,7 @@ aside {
 
 
 /* Peça preta capturada precisa de contorno claro para aparecer no fundo escuro. */
-.capturadas .peca.pretas {
+:root[data-tema='escuro'] .capturadas .peca.pretas {
   stroke: #a8967c;
 }
 
@@ -699,10 +699,12 @@ aside {
 /* Chaves de som e câmera */
 .chaves {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
 .chaves button {
+  white-space: nowrap;
   padding: 6px 12px;
   font-size: 14px;
   border: 1px solid var(--linha);

@@ -1,6 +1,7 @@
 // Liga a cena 3D ao React.
 import { useLayoutEffect, useRef, useState } from 'react';
 import { Cena3D } from '../tres/cena3d.ts';
+import { temWebGL } from '../webgl.ts';
 import type { PropsDaCena } from './Pecas2D.tsx';
 
 export interface Props3D extends Omit<PropsDaCena, 'soltou'> {
@@ -10,9 +11,6 @@ export interface Props3D extends Omit<PropsDaCena, 'soltou'> {
   cinema: boolean;
   aoClicar: (casa: number) => void;
 }
-
-/** O Three.js precisa de WebGL 2. */
-const temWebGL = () => Boolean(document.createElement('canvas').getContext('webgl2'));
 
 export default function Tabuleiro3D(props: Props3D) {
   const alvo = useRef<HTMLDivElement>(null);

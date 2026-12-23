@@ -15,6 +15,7 @@ Xadrez no navegador, feito com React, TypeScript e Vite.
 ## Animações
 
 - **2D:** arraste as peças ou clique; cada uma captura do seu jeito e a capturada se parte em cacos; no xeque-mate o rei tomba
+- **Claro e 3D por padrão:** o modo escuro e o tabuleiro 2D ficam a um clique, e a escolha é lembrada
 - **3D:** tabuleiro e peças gerados por código com Three.js, câmera que se aproxima das capturas e do mate, e dá para girar arrastando
 - Setas e casas marcadas com o botão direito (no 2D)
 - Sons feitos na hora, sem arquivos de áudio
